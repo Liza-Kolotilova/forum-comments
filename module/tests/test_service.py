@@ -1,12 +1,5 @@
 import pytest
-
-from forum_comments import (
-    AccessDenied,
-    CommentsService,
-    NotFound,
-    ValidationError,
-    has_permission,
-)
+from forum_comments import AccessDenied, CommentsService, NotFound, ValidationError, has_permission
 
 USERS = {"ivan": 1, "maria": 2, "teach": 3, "mod": 4}
 
