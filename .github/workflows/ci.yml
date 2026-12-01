@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -9,31 +10,39 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
+    env:
+      PYTHONPATH: ${{ github.workspace }}/module:${{ github.workspace }}/repo:${{ github.workspace }}/repo/src
+
     steps:
-      - name: Получить код
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Установить Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: repo/requirements.txt
 
-      - name: Сборка (установка зависимостей)
-        run: pip install -r requirements.txt
-
-      - name: Линтер flake8
-        run: flake8 src tests
-
-      - name: Форматтер black и isort
+      - name: Install dependencies
         run: |
-          black --check src tests
-          isort --check-only src tests
+          python -m pip install --upgrade pip
+          pip install -r repo/requirements.txt
 
-      - name: Тесты и покрытие
-        run: pytest --cov=src --cov-report=term-missing --cov-report=xml
+      - name: Linter Flake8
+        run: flake8 module repo
 
-      - name: Сохранить отчёт о покрытии
+      - name: Formatter Black and Isort
+        run: |
+          black --check module repo
+          isort --check-only module repo
+
+      - name: Tests and coverage
+        run: |
+          pytest --cov=module --cov=repo --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
