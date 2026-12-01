@@ -61,9 +61,7 @@ class CommentsService:
         self._db.commit()
 
     # ---------- комментарии ----------
-    def add_comment(
-        self, actor, topic_id, text, topic_owner_id=None, topic_title="", parent_id=None
-    ):
+    def add_comment(self, actor, topic_id, text, topic_owner_id=None, topic_title="", parent_id=None):
         """Добавляет комментарий и создаёт уведомления. Возвращает id комментария."""
         self._check_actor(actor)
         self._require(actor, Permission.COMMENT_WRITE)
@@ -109,9 +107,7 @@ class CommentsService:
 
     def get_comments(self, topic_id):
         """Все комментарии темы в виде дерева: у каждого есть список children."""
-        rows = self._db.execute(
-            "SELECT * FROM comments WHERE topic_id = ? ORDER BY id", (topic_id,)
-        ).fetchall()
+        rows = self._db.execute("SELECT * FROM comments WHERE topic_id = ? ORDER BY id", (topic_id,)).fetchall()
         nodes = {r["id"]: dict(self._public(r), children=[]) for r in rows}
         roots = []
         for r in rows:
@@ -133,9 +129,7 @@ class CommentsService:
         row = self._get(comment_id)
         if row["deleted"]:
             raise ValidationError("Нельзя редактировать удалённый комментарий")
-        if row["author_id"] != actor["id"] or not has_permission(
-            actor["role"], Permission.COMMENT_EDIT_OWN
-        ):
+        if row["author_id"] != actor["id"] or not has_permission(actor["role"], Permission.COMMENT_EDIT_OWN):
             raise AccessDenied("Редактировать можно только свой комментарий")
         text = self._clean_text(text)
         with self._lock:
@@ -153,9 +147,7 @@ class CommentsService:
         needed = Permission.COMMENT_DELETE_OWN if own else Permission.COMMENT_DELETE_ANY
         self._require(actor, needed)
         with self._lock:
-            self._db.execute(
-                "UPDATE comments SET deleted = 1, text = '' WHERE id = ?", (comment_id,)
-            )
+            self._db.execute("UPDATE comments SET deleted = 1, text = '' WHERE id = ?", (comment_id,))
             self._db.execute("DELETE FROM notifications WHERE comment_id = ?", (comment_id,))
             self._db.commit()
 
@@ -204,17 +196,13 @@ class CommentsService:
 
     def mark_read(self, actor, notification_id):
         self._check_actor(actor)
-        row = self._db.execute(
-            "SELECT user_id FROM notifications WHERE id = ?", (notification_id,)
-        ).fetchone()
+        row = self._db.execute("SELECT user_id FROM notifications WHERE id = ?", (notification_id,)).fetchone()
         if row is None:
             raise NotFound("Уведомление не найдено")
         if row["user_id"] != actor["id"]:
             raise AccessDenied("Это уведомление другого пользователя")
         with self._lock:
-            self._db.execute(
-                "UPDATE notifications SET is_read = 1 WHERE id = ?", (notification_id,)
-            )
+            self._db.execute("UPDATE notifications SET is_read = 1 WHERE id = ?", (notification_id,))
             self._db.commit()
 
     def mark_all_read(self, actor):
@@ -245,9 +233,7 @@ class CommentsService:
             for name in dict.fromkeys(_MENTION_RE.findall(text)):
                 add(self._lookup(name), "mention")
         add(topic_owner_id, "comment")
-        rows = self._db.execute(
-            "SELECT user_id FROM subscriptions WHERE topic_id = ?", (topic_id,)
-        ).fetchall()
+        rows = self._db.execute("SELECT user_id FROM subscriptions WHERE topic_id = ?", (topic_id,)).fetchall()
         for r in rows:
             add(r["user_id"], "subscription")
         return result
