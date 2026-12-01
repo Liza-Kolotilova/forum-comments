@@ -103,9 +103,7 @@ class CommentsService:
                 ),
             )
             comment_id = cur.lastrowid
-            recipients = self._recipients(
-                actor, topic_id, text, topic_owner_id, parent_id
-            )
+            recipients = self._recipients(actor, topic_id, text, topic_owner_id, parent_id)
 
             for user_id, kind in recipients.items():
                 self._db.execute(
@@ -137,10 +135,7 @@ class CommentsService:
             (topic_id,),
         ).fetchall()
 
-        nodes = {
-            r["id"]: dict(self._public(r), children=[])
-            for r in rows
-        }
+        nodes = {r["id"]: dict(self._public(r), children=[]) for r in rows}
         roots = []
 
         for r in rows:
@@ -366,9 +361,7 @@ class CommentsService:
             ok = False
 
         if not ok:
-            raise ValidationError(
-                "Некорректный пользователь (нужны id, username, role)"
-            )
+            raise ValidationError("Некорректный пользователь (нужны id, username, role)")
 
     @staticmethod
     def _require(actor, permission):
