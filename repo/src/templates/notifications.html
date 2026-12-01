@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<h1>Уведомления</h1>
+{% if items %}
+<form method="post" action="{{ url_for('notifications_read_all') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <button class="secondary">Отметить все прочитанными</button>
+</form>
+{% endif %}
+<ul class="notes">
+  {% for n in items %}
+    <li class="{{ 'read' if n.is_read else 'unread' }}">
+      <span class="kind {{ n.kind }}">
+        {{ {'reply': 'Ответ', 'mention': 'Упоминание', 'comment': 'Комментарий', 'subscription': 'Подписка'}[n.kind] }}
+      </span>
+      <form method="post" action="{{ url_for('notification_open', notification_id=n.id) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <button class="link">{{ n.message }}</button>
+      </form>
+      <span class="muted">{{ n.created_at|dt }}</span>
+    </li>
+  {% else %}
+    <li class="muted">Уведомлений пока нет</li>
+  {% endfor %}
+</ul>
+{% endblock %}

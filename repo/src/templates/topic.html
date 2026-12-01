@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+{% macro render_comment(c) %}
+  <div class="comment{% if c.deleted %} deleted{% endif %}" id="c{{ c.id }}">
+    <div class="meta"><b>{{ c.author_name }}</b> · {{ c.created_at|dt }}{% if c.edited and not c.deleted %} · изменён{% endif %}</div>
+    {% if c.deleted %}
+      <p class="muted">[комментарий удалён]</p>
+    {% else %}
+      <p>{{ c.text|mentions }}</p>
+      {% if user %}
+      <div class="actions">
+        <details><summary>Ответить</summary>
+          <form method="post" action="{{ url_for('comment_add', topic_id=topic.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <input type="hidden" name="parent_id" value="{{ c.id }}">
+            <textarea name="text" rows="2" required></textarea>
+            <button>Отправить</button>
+          </form>
+        </details>
+        {% if c.author_id == user.id %}<a href="{{ url_for('comment_edit', comment_id=c.id) }}">Изменить</a>{% endif %}
+        {% if c.author_id == user.id or user.role in ('teacher', 'moderator') %}
+        <form method="post" action="{{ url_for('comment_delete', comment_id=c.id) }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf_token }}">
+          <button class="link danger">Удалить</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+    {% for child in c.children %}
+      <div class="children">{{ render_comment(child) }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+<h1>{{ topic.title }}</h1>
+<section class="card">
+  <div class="meta">Автор: <b>{{ topic.author }}</b> · {{ topic.created_at|dt }}</div>
+  <p>{{ topic.body|mentions }}</p>
+  {% if user %}
+    {% if subscribed %}
+      <form method="post" action="{{ url_for('unsubscribe', topic_id=topic.id) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="secondary">Отписаться от темы</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('subscribe', topic_id=topic.id) }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="secondary">Подписаться на тему</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+
+<h2>Комментарии</h2>
+{% for c in comments %}
+  {{ render_comment(c) }}
+{% else %}
+  <p class="muted">Комментариев пока нет. Будьте первым.</p>
+{% endfor %}
+
+{% if user %}
+<section class="card">
+  <h3>Новый комментарий</h3>
+  <form method="post" action="{{ url_for('comment_add', topic_id=topic.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Текст (чтобы упомянуть человека, напишите @логин)
+      <textarea name="text" rows="3" required></textarea></label>
+    <button>Отправить</button>
+  </form>
+</section>
+{% else %}
+<p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+{% endif %}
+{% endblock %}

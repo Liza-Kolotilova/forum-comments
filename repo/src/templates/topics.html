@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Темы форума{% endblock %}
+{% block content %}
+<h1>Темы форума</h1>
+{% if user %}<p><a class="btn" href="{{ url_for('topic_new') }}">Создать тему</a></p>{% endif %}
+<table>
+  <thead><tr><th>Тема</th><th>Автор</th><th>Комментариев</th><th>Создана</th></tr></thead>
+  <tbody>
+  {% for t in topics %}
+    <tr>
+      <td><a href="{{ url_for('topic', topic_id=t.id) }}">{{ t.title }}</a></td>
+      <td>{{ t.author }}</td><td>{{ t.comments }}</td><td>{{ t.created_at|dt }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4">Тем пока нет</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

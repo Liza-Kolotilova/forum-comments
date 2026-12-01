@@ -1,0 +1,25 @@
+@startuml
+title UML Sequence: комментарий с упоминанием и получение уведомления
+actor "Студент (Мария)" as M
+actor "Автор темы (Иван)" as I
+participant "Flask" as API
+participant "CommentsService" as SVC
+database "SQLite" as DB
+
+M -> API: POST /topics/1/comments (текст с @teacher)
+API -> SVC: add_comment(actor, topic_id, text, topic_owner_id)
+SVC -> DB: INSERT INTO comments
+SVC -> SVC: выбор получателей (автор темы, упомянутые, подписчики)
+SVC -> DB: INSERT INTO notifications
+SVC --> API: id комментария
+API --> M: 302, страница темы
+
+I -> API: GET /notifications
+API -> SVC: list_notifications(actor)
+SVC -> DB: SELECT notifications
+API --> I: страница уведомлений
+
+I -> API: POST /notifications/1/open
+API -> SVC: mark_read(actor, id)
+API --> I: переход к комментарию
+@enduml

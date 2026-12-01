@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+title UML Use Case: комментарии и уведомления учебного форума
+actor "Студент" as S
+actor "Преподаватель" as T
+actor "Модератор" as M
+S <|-- T
+T <|-- M
+
+rectangle "Система «Комментарии и уведомления»" {
+  usecase "Регистрация и вход" as UC1
+  usecase "Просмотр тем и комментариев" as UC2
+  usecase "Создание темы" as UC3
+  usecase "Добавление комментария и ответа" as UC4
+  usecase "Упоминание пользователя @логин" as UC5
+  usecase "Изменение своего комментария" as UC6
+  usecase "Удаление своего комментария" as UC7
+  usecase "Подписка на тему" as UC8
+  usecase "Просмотр уведомлений" as UC9
+  usecase "Удаление чужих комментариев" as UC10
+}
+
+S --> UC1
+S --> UC2
+S --> UC3
+S --> UC4
+S --> UC5
+S --> UC6
+S --> UC7
+S --> UC8
+S --> UC9
+T --> UC10
+@enduml

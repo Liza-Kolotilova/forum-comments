@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Новая тема{% endblock %}
+{% block content %}
+<h1>Новая тема</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <label>Заголовок <input name="title" maxlength="120" required></label>
+  <label>Текст <textarea name="body" rows="5" required></textarea></label>
+  <button>Создать</button>
+  <a href="{{ url_for('topics') }}">Отмена</a>
+</form>
+{% endblock %}
