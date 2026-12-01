@@ -1,12 +1,5 @@
 import pytest
-
-from forum_comments import (
-    AccessDenied,
-    CommentsService,
-    NotFound,
-    ValidationError,
-    has_permission,
-)
+from forum_comments import AccessDenied, CommentsService, NotFound, ValidationError, has_permission
 
 USERS = {"ivan": 1, "maria": 2, "teach": 3, "mod": 4}
 
@@ -105,9 +98,7 @@ def test_reply_notifies_parent_author_once(svc, people):
     root = svc.add_comment(people["ivan"], 10, "Вопрос", topic_owner_id=1)
     svc.add_comment(people["maria"], 10, "Ответ", topic_owner_id=1, parent_id=root)
     notes = svc.list_notifications(people["ivan"])
-    assert [n["kind"] for n in notes] == [
-        "reply"
-    ]  # автор темы и родителя — один человек, письмо одно
+    assert [n["kind"] for n in notes] == ["reply"]  # автор темы и родителя — один человек, письмо одно
 
 
 def test_mention_notifies_user(svc, people):

@@ -7,21 +7,10 @@ import sqlite3
 import time
 from functools import wraps
 
-from flask import (
-    Flask,
-    abort,
-    flash,
-    g,
-    redirect,
-    render_template,
-    request,
-    session,
-    url_for,
-)
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from forum_comments import AccessDenied, CommentsService, ForumError, NotFound, Role
 from markupsafe import Markup, escape
 from werkzeug.security import check_password_hash, generate_password_hash
-
-from forum_comments import AccessDenied, CommentsService, ForumError, NotFound, Role
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -91,9 +80,7 @@ def create_app(db_path=None, secret_key=None):
     # Один сервис модуля на всё приложение. Упоминания @логин ищем в таблице users.
     forum = CommentsService(
         db_path=path,
-        user_lookup=lambda name: (
-            db.one("SELECT id FROM users WHERE username = ?", (name,)) or {}
-        ).get("id"),
+        user_lookup=lambda name: (db.one("SELECT id FROM users WHERE username = ?", (name,)) or {}).get("id"),
     )
     app.extensions["db"] = db
     app.extensions["forum"] = forum
@@ -103,9 +90,7 @@ def create_app(db_path=None, secret_key=None):
     def load_user():
         g.user = None
         if session.get("user_id"):
-            g.user = db.one(
-                "SELECT id, username, role FROM users WHERE id = ?", (session["user_id"],)
-            )
+            g.user = db.one("SELECT id, username, role FROM users WHERE id = ?", (session["user_id"],))
 
     @app.before_request
     def csrf_protect():
@@ -155,8 +140,7 @@ def create_app(db_path=None, secret_key=None):
 
     def get_topic(topic_id):
         topic = db.one(
-            "SELECT t.*, u.username AS author FROM topics t JOIN users u ON u.id = t.author_id "
-            "WHERE t.id = ?",
+            "SELECT t.*, u.username AS author FROM topics t JOIN users u ON u.id = t.author_id " "WHERE t.id = ?",
             (topic_id,),
         )
         if topic is None:
