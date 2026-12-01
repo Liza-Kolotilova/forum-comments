@@ -11,7 +11,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      PYTHONPATH: ${{ github.workspace }}/module:${{ github.workspace }}/repo
+      PYTHONPATH: ${{ github.workspace }}/module:${{ github.workspace }}/repo:${{ github.workspace }}/repo/src
 
     steps:
       - name: Checkout repository
