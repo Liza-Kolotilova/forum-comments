@@ -2,9 +2,8 @@
 
 import time
 
-from werkzeug.security import generate_password_hash
-
 from app import create_app
+from werkzeug.security import generate_password_hash
 
 DEMO_USERS = [
     ("moderator", "moderator12345", "moderator"),
