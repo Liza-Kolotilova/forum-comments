@@ -10,6 +10,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/module:${{ github.workspace }}/repo
 
     steps:
       - name: Checkout repository
