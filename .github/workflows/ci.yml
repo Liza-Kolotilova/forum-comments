@@ -30,13 +30,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r repo/requirements.txt
 
+      
       - name: Linter Flake8
-        run: flake8 module repo
+        run: flake8 --max-line-length=120 module repo
 
       - name: Formatter Black and Isort
         run: |
-          black --check module repo
-          isort --check-only module repo
+          black --check --line-length 120 module repo
+          isort --check-only --line-length 120 module repo
+
 
       - name: Tests and coverage
         run: |
